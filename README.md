@@ -58,6 +58,9 @@ organized/    INDEX.md + report.json + duplicates/
 
 ```
 ├── SKILL.md                      Agent 入口（流程与硬约束）
+├── README.md                     本文件
+├── LICENSE                       MIT
+├── .gitignore
 ├── assets/config.yaml            单一配置来源
 ├── scripts/
 │   ├── doctor.sh                 环境体检
@@ -69,7 +72,7 @@ organized/    INDEX.md + report.json + duplicates/
 │   ├── dispatch.py + dispatch/   分发（默认关闭）
 │   ├── lib/config.py             零依赖配置解析
 │   └── backends/                 两轨适配器
-├── references/                   规格与手册
+└── references/                   规格与手册
 ```
 
 ## 安装为 Skill
