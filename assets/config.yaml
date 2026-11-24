@@ -1,0 +1,54 @@
+# xiaomi-notes-export — 单一配置来源
+# 约束：本文件使用受限 YAML 子集（两空格缩进、块式嵌套、标量值），
+#       由 scripts/lib/config.py 内置解析器读取，无需 PyYAML。
+#       值中不要使用 "#" 字符（会被当作行尾注释剥离）。
+# 路径约定：相对路径一律相对于「工作区根目录」解析（见 export.py --workspace，默认当前目录）。
+
+export:
+  backend: "cli"                 # cli = 轨 A（mi-note-cli，默认）| export = 轨 B（mi-note-export）
+  mode: "auto"                   # auto | cli | browser：auto 时若检测到正文为密文（E2EE 账号）自动改走浏览器抓取
+  browser:
+    cdp_port: 9222               # 常驻浏览器调试端口（复用会话，避免反复验证码）
+  fallback_enabled: true         # 主轨整体失败时自动尝试备轨
+  output_dir: "./raw"            # 上游导出目录（对整理层只读）
+  incremental: true              # true 增量 / false 全量（等同向上游传 --force）
+  pre_snapshot: true             # 轨 B 专用：导出前对 raw/ 打 .md 快照（防上游清理本地文件）
+  snapshots_keep: 5              # 快照保留份数
+  result_file: "./.state/export-result.json"   # 归一化导出结果落盘位置
+  track_a:                       # 轨 A：ceynri/mi-note-cli（维护中，实验期）
+    package: "mi-note-cli"
+    version: "0.4.0"             # 锁定版本，升级前须跑 fixture 回归（upstream-spec R6）
+    file_name_template: "${YYYY}-${MM}-${DD}_${HH}-${mm}-${ss}[_${title}]"
+  track_b:                       # 轨 B：ceynri/mi-note-export（已停维护，仅 fallback）
+    package: "mi-note-export"
+    version: "0.1.10"
+
+organize:                        # —— M2 实现，此处先占位声明契约 ——
+  input_dir: "./raw"
+  output_dir: "./organized"      # 整理产物目录（INDEX.md / report.json / duplicates/）
+  classify_by_folder: true
+  dedup: "isolate"               # report | isolate | off（默认隔离，绝不删除）
+  generate_index: true
+
+dispatch:                        # —— M4 实现，默认全局关闭 ——
+  enabled: false
+  dry_run: true
+  targets:
+    library:                     # 首发目标：WorkBuddy 资料库
+      enabled: false
+      parent_node_id: ""
+      mirror_folders: true
+      mode: "per_note"
+    tencent_docs:
+      enabled: false
+      mode: "bundle"
+    ima:
+      enabled: false
+      mode: "per_note"
+    notion:
+      enabled: false
+      mode: "per_note"
+
+report:                          # —— M3 实现 ——
+  output: "./organized/report.json"
+  include_unsupported_hint: true

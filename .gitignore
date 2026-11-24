@@ -1,0 +1,13 @@
+# 上游导出与整理产物（运行时生成，不入库）
+/raw/
+/organized/
+/.state/
+
+# 临时 / 缓存
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# 本地覆盖配置（如用户自配 config.yaml）
+/config.yaml
